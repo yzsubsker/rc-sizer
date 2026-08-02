@@ -6,29 +6,18 @@
 <title>RC 構件初步斷面估算|知成工程顧問有限公司</title>
 <style>
   :root{
-    --ink:#1c2b45;          /* 深墨藍:標題與主文字 */
-    --ink-soft:#5a6b85;     /* 灰藍:說明文字 */
-    --line:#c9d2df;         /* 細格線 */
-    --paper:#ffffff;
-    --bg:#eef1f5;
-    --accent:#2f6f8f;       /* 鋼青色:重點 */
-    --accent-soft:#e8f0f4;
-    --warn:#8f5b2f;
-    --warn-bg:#faf4ec;
+    --ink:#1c2b45; --ink-soft:#5a6b85; --line:#c9d2df;
+    --paper:#fff; --bg:#eef1f5;
+    --accent:#2f6f8f; --accent-soft:#e8f0f4;
+    --warn:#8f5b2f; --warn-bg:#faf4ec;
+    --fault:#a03030;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{font-size:16px}
-  body{
-    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    background:var(--bg);color:var(--ink);line-height:1.65;
-    padding:24px 12px 48px;
-  }
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;padding:24px 12px 48px}
   .num{font-family:"Consolas","Menlo","Courier New",monospace;font-variant-numeric:tabular-nums}
-  .sheet{
-    max-width:860px;margin:0 auto;background:var(--paper);
-    border:1px solid var(--line);border-top:4px solid var(--ink);
-    padding:32px 36px 40px;
-  }
+  .sheet{max-width:860px;margin:0 auto;background:var(--paper);
+    border:1px solid var(--line);border-top:4px solid var(--ink);padding:32px 36px 40px}
   header{border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:22px;
     display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px}
   header h1{font-size:1.35rem;font-weight:700;letter-spacing:.05em}
@@ -39,42 +28,45 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 22px}
   .field label{display:block;font-size:.88rem;font-weight:500;margin-bottom:4px}
   .field .hint{font-size:.76rem;color:var(--ink-soft);font-weight:400}
-  input[type=number],select{
-    width:100%;padding:7px 9px;font-size:.95rem;color:var(--ink);
-    border:1px solid var(--line);border-radius:3px;background:#fff;
-    font-family:inherit;
-  }
+  input[type=number],select{width:100%;padding:7px 9px;font-size:.95rem;color:var(--ink);
+    border:1px solid var(--line);border-radius:3px;background:#fff;font-family:inherit}
   input[type=number]{font-family:"Consolas","Menlo",monospace}
   input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .seis-info{grid-column:1 / -1;font-size:.85rem;background:var(--accent-soft);
+    border:1px solid var(--line);padding:8px 12px;border-radius:3px}
+  .seis-info .fault-tag{color:var(--fault);font-weight:600}
+  .data-panel{grid-column:1 / -1;border:1px solid var(--line);border-radius:3px;
+    background:#fbfcfd;padding:10px 12px}
+  .data-panel summary{cursor:pointer;font-weight:600;color:var(--accent);letter-spacing:.04em}
+  .data-meta{font-size:.78rem;color:var(--ink-soft);margin:8px 0 12px}
+  .data-columns{display:grid;grid-template-columns:minmax(260px,1fr) minmax(360px,1.5fr);gap:16px}
+  .data-columns h3{font-size:.9rem;color:var(--ink);margin:0 0 6px}
+  .data-table-wrap{overflow-x:auto}
+  .data-table{font-size:.8rem;margin:0}
+  .data-table th,.data-table td{padding:5px 7px;white-space:nowrap}
+  .data-table th{width:auto}
+  .data-empty{font-size:.82rem;color:var(--ink-soft);padding:6px 0}
+  .source-local{color:var(--fault);font-weight:600}
   .btnrow{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
-  button{
-    padding:9px 26px;font-size:.95rem;font-family:inherit;letter-spacing:.1em;
-    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;border-radius:3px;
-  }
+  button{padding:9px 26px;font-size:.95rem;font-family:inherit;letter-spacing:.1em;
+    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;border-radius:3px}
   button.secondary{background:#fff;color:var(--ink)}
   button:hover{opacity:.88}
-  /* 結果 */
   #result{display:none;margin-top:8px}
   table{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:6px}
   th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
   th{background:var(--accent-soft);font-weight:600;white-space:nowrap;width:9.5em}
   td .num{font-size:1rem;font-weight:600}
-  .zone-note{font-size:.8rem;color:var(--ink-soft)}
-  .figwrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin:14px 0 4px}
-  .figwrap svg{flex:0 0 auto}
   .assume{font-size:.84rem;color:var(--ink-soft)}
   .assume li{margin-left:1.3em;margin-bottom:2px}
-  .disclaimer{
-    margin-top:22px;padding:12px 14px;font-size:.85rem;
-    background:var(--warn-bg);border:1px solid #e3d3bd;color:var(--warn);
-  }
-  footer{max-width:860px;margin:14px auto 0;font-size:.78rem;color:var(--ink-soft);text-align:center;letter-spacing:.05em}
+  .disclaimer{margin-top:22px;padding:12px 14px;font-size:.85rem;
+    background:var(--warn-bg);border:1px solid #e3d3bd;color:var(--warn)}
+  footer{max-width:860px;margin:14px auto 0;font-size:.78rem;color:var(--ink-soft);
+    text-align:center;letter-spacing:.05em}
+  @media (max-width:700px){.data-columns{grid-template-columns:1fr}}
   @media (max-width:600px){.sheet{padding:22px 16px 30px}}
-  @media print{
-    body{background:#fff;padding:0}
-    .sheet{border:none;max-width:none}
-    .btnrow,footer{display:none}
-  }
+  @media print{body{background:#fff;padding:0}.sheet{border:none;max-width:none}
+    .btnrow,footer{display:none}}
 </style>
 </head>
 <body>
@@ -92,7 +84,11 @@
       <input type="number" id="nF" value="10" min="1" max="30" step="1">
     </div>
     <div class="field">
-      <label for="hS">標準層層高 <span class="hint">(m)</span></label>
+      <label for="h1">一樓層高 <span class="hint">(m)</span></label>
+      <input type="number" id="h1" value="4.0" min="2.8" max="8" step="0.1">
+    </div>
+    <div class="field">
+      <label for="hS">標準層層高 <span class="hint">(m,2F 以上)</span></label>
       <input type="number" id="hS" value="3.2" min="2.6" max="6" step="0.1">
     </div>
     <div class="field">
@@ -104,21 +100,29 @@
       <input type="number" id="Ly" value="8.0" min="3" max="14" step="0.1">
     </div>
     <div class="field">
-      <label for="use">建築用途</label>
+      <label for="use">建築用途 <span class="hint">(括號為設計活載重)</span></label>
       <select id="use">
-        <option value="1.15">住宅</option>
-        <option value="1.25" selected>辦公</option>
-        <option value="1.35">商場、集會場所</option>
-        <option value="1.40">廠房、倉儲</option>
+        <option value="1.15">住宅(活載重 200 kgf/m²)</option>
+        <option value="1.25" selected>辦公室(活載重 300 kgf/m²)</option>
+        <option value="1.35">商場、集會場所(活載重 400~500 kgf/m²)</option>
+        <option value="1.40">廠房、倉儲(活載重 500 kgf/m² 以上)</option>
       </select>
     </div>
     <div class="field">
       <label for="fc">混凝土強度 f'c <span class="hint">(kgf/cm²)</span></label>
       <select id="fc">
-        <option value="280">280</option>
-        <option value="350" selected>350</option>
+        <option value="280" selected>280</option>
+        <option value="350">350</option>
         <option value="420">420</option>
         <option value="490">490</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="importance">用途係數 I <span class="hint">(由使用者選擇)</span></label>
+      <select id="importance">
+        <option value="1.0" selected>1.0</option>
+        <option value="1.25">1.25</option>
+        <option value="1.5">1.5</option>
       </select>
     </div>
   </div>
@@ -126,20 +130,24 @@
   <h2>二、工址與結構條件</h2>
   <div class="grid">
     <div class="field">
-      <label for="sds">工址地震等級 <span class="hint">(依耐震設計規範 S<sub>DS</sub>)</span></label>
-      <select id="sds">
-        <option value="1.00">低(S_DS≈0.5,如台北市部分地區)</option>
-        <option value="1.08" selected>中(S_DS≈0.6,一般西部地區)</option>
-        <option value="1.15">高(S_DS≈0.7,如南投、嘉義、花東)</option>
-        <option value="1.25">近斷層區(S_DS≈0.8 以上)</option>
-      </select>
+      <label for="county">工址|縣市</label>
+      <select id="county" onchange="fillDistricts()"></select>
     </div>
+    <div class="field">
+      <label for="dist">工址|鄉鎮市區</label>
+      <select id="dist" onchange="showSeis()"></select>
+    </div>
+    <div class="field">
+      <label for="village">工址|村里 <span class="hint">(依 SEIC 資料表)</span></label>
+      <select id="village" onchange="showSeis()"></select>
+    </div>
+    <div class="seis-info" id="seisInfo"></div>
     <div class="field">
       <label for="soil">地盤種類</label>
       <select id="soil">
-        <option value="1.00">第一類(堅實)</option>
-        <option value="1.00" selected>第二類(普通)</option>
-        <option value="1.05">第三類(軟弱)</option>
+        <option value="1.00">第一類(堅實地盤)</option>
+        <option value="1.00" selected>第二類(普通地盤)</option>
+        <option value="1.05">第三類(軟弱地盤)</option>
         <option value="1.10">台北盆地</option>
       </select>
     </div>
@@ -159,6 +167,21 @@
     </div>
   </div>
 
+  <details class="data-panel" open>
+    <summary>SEIC 鄉鎮市區地震資料與近斷層資料</summary>
+    <div class="data-meta" id="seicDbStatus"></div>
+    <div class="data-columns">
+      <section>
+        <h3>鄉鎮市區地震參數</h3>
+        <div id="seismicTable"></div>
+      </section>
+      <section>
+        <h3>近斷層參數節點</h3>
+        <div id="faultTable"></div>
+      </section>
+    </div>
+  </details>
+
   <div class="btnrow">
     <button onclick="calc()">估算斷面</button>
     <button class="secondary" onclick="copyResult()" id="copyBtn" style="display:none">複製結果文字</button>
@@ -168,13 +191,8 @@
   <div id="result">
     <h2>三、估算結果</h2>
     <table id="tbl"></table>
-    <div class="figwrap">
-      <div id="fig"></div>
-      <div>
-        <h2 style="margin-top:0">計算假設</h2>
-        <ul class="assume" id="assume"></ul>
-      </div>
-    </div>
+    <h2>計算假設</h2>
+    <ul class="assume" id="assume"></ul>
     <div class="disclaimer">
       本結果僅供建築規劃階段初步參考,係依經驗公式與簡化載重推估,未進行結構分析。
       正式尺寸應俟結構計算完成後確定,並以簽證之結構計算書及結構圖為準。
@@ -184,106 +202,201 @@
 </div>
 <footer>知成工程顧問有限公司 © 2026|結構技師專業服務</footer>
 
+<script src="seic_data.js"></script>
 <script>
+const {location: LOCATION_DB, seismic: SEISMIC_DB, nearFault: NEAR_FAULT_DB} = window.SEIC_DATA;
+const COUNTY_ORDER = ["基隆市","台北市","新北市","桃園市","新竹市","新竹縣","苗栗縣",
+  "台中市","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣","台南市","高雄市",
+  "屏東縣","宜蘭縣","花蓮縣","台東縣","澎湖縣","金門縣","連江縣"];
+
+function esc(value){
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+}
+function fmt(value){
+  return Number.isFinite(Number(value)) ? Number(value).toFixed(2) : "—";
+}
+function districtData(county, district){
+  return SEISMIC_DB[county]?.[district] || {};
+}
+function nearbyFaults(county, district){
+  const names = new Set(NEAR_FAULT_DB.locations?.[county]?.[district] || []);
+  const local = NEAR_FAULT_DB.location_fault_params?.[county]?.[district] || {};
+  Object.keys(local).forEach(name => names.add(name));
+  return [...names];
+}
+function faultParams(county, district, fault){
+  const local = NEAR_FAULT_DB.location_fault_params?.[county]?.[district]?.[fault];
+  if (local) return {params:local, local:true};
+  return {params:NEAR_FAULT_DB.faults?.[fault], local:false};
+}
+function dbCounts(){
+  const counties = Object.keys(SEISMIC_DB);
+  const districts = counties.reduce((n, county) => n + Object.keys(SEISMIC_DB[county]).length, 0);
+  const villages = counties.reduce((n, county) => n + Object.values(SEISMIC_DB[county])
+    .reduce((m, district) => m + Object.keys(district).length, 0), 0);
+  const nearDistricts = Object.values(NEAR_FAULT_DB.locations || {})
+    .reduce((n, districtsByCounty) => n + Object.keys(districtsByCounty).length, 0);
+  return {counties:counties.length, districts, villages,
+    faults:Object.keys(NEAR_FAULT_DB.faults || {}).length, nearDistricts};
+}
+
 const ceil5 = x => Math.ceil(x/5)*5;
 let lastText = "";
 
+function fillCounties(){
+  const c = document.getElementById('county');
+  const all = Object.keys(SEISMIC_DB);
+  const counties = COUNTY_ORDER.filter(k => all.includes(k)).concat(all.filter(k => !COUNTY_ORDER.includes(k)));
+  c.innerHTML = counties.map(k=>`<option>${esc(k)}</option>`).join("");
+  fillDistricts();
+}
+function fillDistricts(){
+  const cty = document.getElementById('county').value;
+  const d = document.getElementById('dist');
+  d.innerHTML = Object.keys(SEISMIC_DB[cty] || {}).map(k=>`<option>${esc(k)}</option>`).join("");
+  fillVillages();
+}
+function fillVillages(){
+  const cty = document.getElementById('county').value;
+  const dst = document.getElementById('dist').value;
+  const v = document.getElementById('village');
+  const villages = Object.keys(districtData(cty, dst));
+  v.innerHTML = villages.map(k=>`<option>${esc(k)}</option>`).join("");
+  showSeis();
+}
+function getSeis(){
+  const cty = document.getElementById('county').value;
+  const dst = document.getElementById('dist').value;
+  const village = document.getElementById('village').value;
+  const data = districtData(cty, dst);
+  const params = data[village] || data['全區所有里'] || Object.values(data)[0] || {};
+  const faults = nearbyFaults(cty, dst);
+  return {cty, dst, village, ...params, sds:Number(params.SsD) || 0,
+    nf:faults.length > 0, faults};
+}
+function renderSeicData(s){
+  const count = dbCounts();
+  document.getElementById('seicDbStatus').textContent =
+    `資料庫：${count.counties} 縣市、${count.districts} 鄉鎮市區、${count.villages} 村里；` +
+    `近斷層：${count.faults} 條斷層、${count.nearDistricts} 個行政區。`;
+  const type = s.type === 'basin' ? '台北盆地' : '一般震區';
+  document.getElementById('seismicTable').innerHTML = `
+    <div class="data-table-wrap"><table class="data-table">
+      <tr><th>縣市</th><td>${esc(s.cty)}</td></tr>
+      <tr><th>鄉鎮市區</th><td>${esc(s.dst)}</td></tr>
+      <tr><th>村里</th><td>${esc(s.village)}</td></tr>
+      <tr><th>震區類型</th><td>${type}</td></tr>
+      <tr><th>SsD</th><td class="num">${fmt(s.SsD)}</td></tr>
+      <tr><th>S1D</th><td class="num">${fmt(s.S1D)}</td></tr>
+      <tr><th>SsM</th><td class="num">${fmt(s.SsM)}</td></tr>
+      <tr><th>S1M</th><td class="num">${fmt(s.S1M)}</td></tr>
+    </table></div>`;
+
+  if (!s.faults.length){
+    document.getElementById('faultTable').innerHTML = '<p class="data-empty">此鄉鎮市區沒有近斷層資料。</p>';
+    return;
+  }
+  const rows = [];
+  for (const fault of s.faults){
+    const selected = faultParams(s.cty, s.dst, fault);
+    if (!selected.params) continue;
+    const p = selected.params;
+    NEAR_FAULT_DB.distance_km.forEach((distance, index) => {
+      rows.push(`<tr><td>${esc(fault)}</td><td class="num">${distance}</td>` +
+        `<td class="num">${fmt(p.SsD?.[index])}</td><td class="num">${fmt(p.S1D?.[index])}</td>` +
+        `<td class="num">${fmt(p.SsM?.[index])}</td><td class="num">${fmt(p.S1M?.[index])}</td>` +
+        `<td>${selected.local ? '<span class="source-local">行政區專屬</span>' : '斷層共用'}</td></tr>`);
+    });
+  }
+  document.getElementById('faultTable').innerHTML = rows.length ? `
+    <div class="data-table-wrap"><table class="data-table">
+      <tr><th>斷層</th><th>距離 km</th><th>SsD</th><th>S1D</th><th>SsM</th><th>S1M</th><th>資料層級</th></tr>
+      ${rows.join('')}
+    </table></div>` : '<p class="data-empty">近斷層資料格式不完整。</p>';
+}
+function showSeis(){
+  const s = getSeis();
+  const type = s.type === 'basin' ? '台北盆地' : '一般震區';
+  document.getElementById('seisInfo').innerHTML =
+    `工址：${esc(s.cty)}${esc(s.dst)}${s.village && s.village !== '全區所有里' ? esc(s.village) : ''}` +
+    `｜${type}｜SsD <b class="num">${fmt(s.SsD)}</b>、S1D <b class="num">${fmt(s.S1D)}</b>` +
+    (s.nf ? `｜<span class="fault-tag">近斷層：${s.faults.map(esc).join('、')}</span>` : `｜非近斷層區域`) +
+    `<br><span style="color:var(--ink-soft)">資料來源：SEIC 正式鄉鎮市區與近斷層 JSON 資料庫</span>`;
+  renderSeicData(s);
+}
+
 function calc(){
   const n   = Math.max(1, Math.round(+document.getElementById('nF').value || 1));
-  const hS  = +document.getElementById('hS').value  || 3.2;
-  const Lx  = +document.getElementById('Lx').value  || 8;
-  const Ly  = +document.getElementById('Ly').value  || 8;
+  const h1  = +document.getElementById('h1').value || 4.0;
+  const hS  = +document.getElementById('hS').value || 3.2;
+  const Lx  = +document.getElementById('Lx').value || 8;
+  const Ly  = +document.getElementById('Ly').value || 8;
   const w   = +document.getElementById('use').value;
+  const useTxt = document.getElementById('use').selectedOptions[0].text;
   const fc  = +document.getElementById('fc').value;
-  const kE  = +document.getElementById('sds').value;
   const kG  = +document.getElementById('soil').value;
   const kW  = +document.getElementById('sys').value;
   const kR  = +document.getElementById('reg').value;
+  const s   = getSeis();
+  const I   = +document.getElementById('importance').value || 1.0;
 
-  const L  = Math.max(Lx, Ly);          // 控制跨距
-  const A  = Lx * Ly;                   // 內柱負擔面積 m²
-  const H  = n * hS;                    // 建物高度
-  const T  = 0.07 * Math.pow(H, 0.75);  // 規範經驗週期(RC 構架)
+  const L  = Math.max(Lx, Ly);
+  const A  = Lx * Ly;
+  const H  = h1 + (n-1)*hS;               // 一樓 + 標準層
+  const T  = 0.07 * Math.pow(H, 0.75);
 
-  // ── 大梁:跨深比依地震等級調整 ──
-  const ratio = kE >= 1.15 ? 10 : (kE >= 1.05 ? 11 : 12);
-  let hb = ceil5(L*100/ratio);  hb = Math.max(hb, 50);
-  let bb = ceil5(hb*0.55);      bb = Math.max(bb, 30);
-  // ── 小梁 ──
-  let hs2 = ceil5(L*100/13);    hs2 = Math.max(hs2, 40);
+  // 地震調整係數:以 SEIC 的 SsD=0.5 為基準,再乘近斷層放大
+  let kE = 1 + Math.max(0, s.sds - 0.5) * 0.8;
+  const kNF = s.nf ? 1.10 : 1.00;
+
+  // 大梁:跨深比依 SsD 調整，再以 sqrt(I) 放大基準尺寸
+  const ratio = s.sds >= 0.7 ? 10 : (s.sds >= 0.6 ? 11 : 12);
+  const beamIScale = Math.sqrt(I);
+  let hb = Math.max(ceil5(L*100/ratio*beamIScale), 50);
+  let bb = Math.max(ceil5(hb*0.55), 30);
+  // 小梁
+  let hs2 = Math.max(ceil5(L*100/13), 40);
   let bs2 = Math.max(ceil5(hs2*0.5), 25);
-  // ── 樓版(假設短向設一支小梁,連續單向版)──
+  // 樓版
   const slabSpan = Math.min(Lx, Ly)/2;
   const ts = Math.max(15, Math.ceil(slabSpan*100/28));
 
-  // ── 柱:軸力 → 需要斷面 ──
-  const alpha = 0.25;                       // 軸壓比上限(韌性需求)
-  const kAll  = kE * kG * kW * kR;
+  // 柱:不分段,以一樓柱尺寸為準
+  const alpha = 0.25;
+  const kAll  = kE * kG * kW * kR * kNF * I;
   const minD  = n >= 12 ? 60 : (n >= 6 ? 50 : 45);
-  const sizeAt = floorsAbove => {
-    const N  = w * A * floorsAbove;                       // tf
-    const Ag = N * 1000 / (alpha * fc) * kAll;            // cm²
-    let D = ceil5(Math.sqrt(Ag));
-    D = Math.max(D, bb + 10, minD);
-    return {D, N: Math.round(N)};
-  };
+  const N  = w * A * n;                          // tf
+  const Ag = N * 1000 / (alpha * fc) * kAll;     // cm²
+  let D = Math.max(ceil5(Math.sqrt(Ag)), bb + 10, minD);
 
-  // 分段:≤3 層 1 段、4–7 層 2 段、≥8 層 3 段
-  let zones = [];
-  if (n <= 3){
-    const z = sizeAt(n);
-    zones = [{name:"全棟", range:`1F–${n}F`, ...z}];
-  } else if (n <= 7){
-    const b1 = Math.ceil(n/2);
-    const zl = sizeAt(n), zu = sizeAt(n - b1);
-    zu.D = Math.max(zu.D, zl.D - 15);
-    zones = [
-      {name:"下段", range:`1F–${b1}F`, ...zl},
-      {name:"上段", range:`${b1+1}F–${n}F`, ...zu}
-    ];
-  } else {
-    const b1 = Math.ceil(n/3), b2 = Math.ceil(2*n/3);
-    const zl = sizeAt(n), zm = sizeAt(n-b1), zu = sizeAt(n-b2);
-    zm.D = Math.max(zm.D, zl.D - 15);
-    zu.D = Math.max(zu.D, zm.D - 15);
-    zones = [
-      {name:"下段", range:`1F–${b1}F`,       ...zl},
-      {name:"中段", range:`${b1+1}F–${b2}F`, ...zm},
-      {name:"上段", range:`${b2+1}F–${n}F`,  ...zu}
-    ];
-  }
-
-  // ── 輸出表格 ──
-  const zoneRows = zones.map(z =>
-    `<tr><th>柱|${z.name} ${z.range}</th>
-     <td><span class="num">${z.D} × ${z.D}</span> cm
-     <span class="zone-note">(估算軸力約 ${z.N.toLocaleString()} tf)</span></td></tr>`).join("");
   document.getElementById('tbl').innerHTML = `
-    <tr><th>大梁</th><td><span class="num">${bb} × ${hb}</span> cm(寬 × 深,跨距 ${L.toFixed(1)} m,約 L/${ratio})</td></tr>
+    <tr><th>工址</th><td>${s.cty}${s.dst}${s.village && s.village !== "全區所有里" ? s.village : ""}(SsD ≈ ${s.sds.toFixed(2)}${s.nf?"、<b>近斷層區域</b>":""})</td></tr>
+    <tr><th>地震參數</th><td>SsD=${fmt(s.SsD)}、S1D=${fmt(s.S1D)}、SsM=${fmt(s.SsM)}、S1M=${fmt(s.S1M)}</td></tr>
+    <tr><th>用途係數 I</th><td><span class="num">${I.toFixed(2)}</span></td></tr>
+    <tr><th>大梁</th><td><span class="num">${bb} × ${hb}</span> cm(寬 × 深,跨距 ${L.toFixed(1)} m,基準 L/${ratio} × √I)</td></tr>
     <tr><th>小梁</th><td><span class="num">${bs2} × ${hs2}</span> cm</td></tr>
-    ${zoneRows}
+    <tr><th>柱(1F,全棟通用)</th><td><span class="num">${D} × ${D}</span> cm(估算軸力約 ${Math.round(N).toLocaleString()} tf)</td></tr>
     <tr><th>樓版厚度</th><td><span class="num">${ts}</span> cm(短向加設小梁)</td></tr>
-    <tr><th>建物高度</th><td><span class="num">${H.toFixed(1)}</span> m(${n} 層 × ${hS} m)</td></tr>
+    <tr><th>建物高度</th><td><span class="num">${H.toFixed(1)}</span> m(1F ${h1} m + ${n-1} 層 × ${hS} m)</td></tr>
     <tr><th>基本振動週期</th><td><span class="num">${T.toFixed(2)}</span> sec(T = 0.07 h<sub>n</sub><sup>3/4</sup>,參考值)</td></tr>`;
 
-  // ── 立面示意 SVG ──
-  document.getElementById('fig').innerHTML = buildFig(zones, n);
-
-  // ── 假設 ──
   document.getElementById('assume').innerHTML = `
-    <li>樓層平均載重(含牆重、粉刷、活載重折算)取 ${w.toFixed(2)} tf/m²。</li>
+    <li>樓層平均載重(含牆重、粉刷、活載重折算)取 ${w.toFixed(2)} tf/m²;用途:${useTxt}。</li>
     <li>內柱負擔面積 ${Lx.toFixed(1)} × ${Ly.toFixed(1)} = ${A.toFixed(1)} m²;邊柱、角柱可酌減一個尺寸級距。</li>
-    <li>柱斷面由軸壓比 P/(A<sub>g</sub>f'c) ≤ ${alpha} 控制,並乘以地震、地盤、系統、規則性調整係數(合計 ${kAll.toFixed(2)})。</li>
-    <li>柱寬不小於大梁寬 + 10 cm,並考慮梁柱接頭需求。</li>
-    <li>尺寸以 5 cm 為級距進位;分段變化每段以 15 cm 為限,顧及施工模板轉用。</li>`;
+    <li>用途係數 I 由使用者選擇為 ${I.toFixed(2)}；大梁基準斷面尺寸乘以 √I = ${beamIScale.toFixed(3)}。</li>
+    <li>柱斷面由軸壓比 P/(A<sub>g</sub>f'c) ≤ ${alpha} 控制,乘以地震(${kE.toFixed(2)})、用途係數 I(${I.toFixed(2)})、地盤(${kG.toFixed(2)})、系統(${kW.toFixed(2)})、規則性(${kR.toFixed(2)})${s.nf?`、近斷層(${kNF.toFixed(2)})`:""}調整係數,合計 ${kAll.toFixed(2)}。</li>
+    <li>柱不分段,全棟以一樓柱斷面為準;柱寬不小於大梁寬 + 10 cm。</li>
+    <li>尺寸以 5 cm 為級距進位。</li>`;
 
-  // ── 複製用文字 ──
   lastText =
 `【RC 構件初步斷面估算|知成工程顧問】
-條件:地上 ${n} 層(H=${H.toFixed(1)}m)、柱距 ${Lx}×${Ly}m、f'c=${fc} kgf/cm²
+工址:${s.cty}${s.dst}${s.village && s.village !== "全區所有里" ? s.village : ""}(SsD≈${s.sds.toFixed(2)}${s.nf?"、近斷層":""})
+地震參數:SsD=${fmt(s.SsD)}、S1D=${fmt(s.S1D)}、SsM=${fmt(s.SsM)}、S1M=${fmt(s.S1M)}
+用途係數:I=${I.toFixed(2)}
+條件:地上 ${n} 層(1F ${h1}m + 標準層 ${hS}m,H=${H.toFixed(1)}m)、柱距 ${Lx}×${Ly}m、f'c=${fc} kgf/cm²
 大梁:${bb}×${hb} cm
 小梁:${bs2}×${hs2} cm
-${zones.map(z=>`柱 ${z.name}(${z.range}):${z.D}×${z.D} cm`).join("\n")}
+柱(全棟):${D}×${D} cm
 樓版:${ts} cm
 ※ 初步估算僅供規劃參考,正式尺寸以結構計算書為準。`;
 
@@ -293,29 +406,6 @@ ${zones.map(z=>`柱 ${z.name}(${z.range}):${z.D}×${z.D} cm`).join("\n")}
   document.getElementById('result').scrollIntoView({behavior:'smooth'});
 }
 
-function buildFig(zones, n){
-  const W=150, floorH = Math.max(6, Math.min(16, 220/n));
-  const Htot = floorH*n, pad=26, svgH = Htot + pad*2;
-  let rects = "", y = pad;
-  const colors = ["#1c2b45","#2f6f8f","#7ea6bb"];
-  // 由上往下畫
-  const rev = [...zones].reverse();
-  rev.forEach((z,i)=>{
-    const fl = z.range.match(/\d+/g).map(Number);
-    const nf = fl[1] ? fl[1]-fl[0]+1 : 1;
-    const h = nf*floorH;
-    const cIdx = zones.length-1-i;
-    rects += `<rect x="55" y="${y}" width="40" height="${h}" fill="${colors[cIdx] || '#999'}" opacity="0.85"/>
-      <text x="105" y="${y+h/2+4}" font-size="11" fill="#1c2b45">${z.name} ${z.D}×${z.D}</text>`;
-    y += h;
-  });
-  return `<svg width="230" height="${svgH}" viewBox="0 0 230 ${svgH}" role="img" aria-label="柱分段示意">
-    <line x1="40" y1="${pad+Htot}" x2="200" y2="${pad+Htot}" stroke="#1c2b45" stroke-width="2"/>
-    ${rects}
-    <text x="55" y="${pad-8}" font-size="11" fill="#5a6b85">柱分段示意(${n} 層)</text>
-  </svg>`;
-}
-
 function copyResult(){
   navigator.clipboard.writeText(lastText).then(()=>{
     const b=document.getElementById('copyBtn');
@@ -323,6 +413,7 @@ function copyResult(){
     setTimeout(()=>b.textContent="複製結果文字",1500);
   });
 }
+fillCounties();
 </script>
 </body>
 </html>
